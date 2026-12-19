@@ -1,0 +1,67 @@
+[
+ {
+  "id": "mvusaz6j",
+  "t": 61.167,
+  "i": 1835,
+  "x": 0.7745,
+  "y": 0.4856,
+  "scene": "reveal",
+  "caption": "BROTHERS",
+  "text": "make more readable",
+  "done": true,
+  "created": "2026-10-30T09:43:09.211Z",
+  "reply": "Bank is bigger with a cream sign plate and dark ink, one word per line, and the camera punches in on it when \"Lehman Brothers\" is said."
+ },
+ {
+  "id": "mvusbxms",
+  "t": 62.633,
+  "i": 1879,
+  "x": 0.3814,
+  "y": 0.3638,
+  "scene": "y2008",
+  "caption": "THAT'S 2008",
+  "text": "add a chart drawing ilustrating 2008 crash",
+  "done": true,
+  "created": "2026-10-30T09:43:53.860Z",
+  "reply": "Added a chalk chart of the US stock market (S&P 500) 2006 to 2009. It draws itself, the 2008 fall is in pink chalk, labelled CRASH!, with the 2008 title on top."
+ },
+ {
+  "id": "mvuszenu",
+  "t": 68.9,
+  "i": 2067,
+  "x": 0.4584,
+  "y": 0.574,
+  "scene": "cta",
+  "caption": "MADE SIMPLE",
+  "text": "in this scene can we do a close up schot to sprout",
+  "done": true,
+  "created": "2026-10-30T10:02:09.019Z",
+  "reply": "The sign-off now snaps to a close-up of Sprout waving, with the FOLLOW! bubble beside it."
+ },
+ {
+  "id": "mvut0gdf",
+  "t": 27.6,
+  "i": 828,
+  "x": 0.4488,
+  "y": 0.6888,
+  "scene": "star",
+  "caption": "MONITOR CHECKS",
+  "text": "change the location scene to be inside hall school",
+  "done": true,
+  "created": "2026-10-30T10:02:57.891Z",
+  "reply": "Moved inside the school hallway: lockers, a notice board, the office door and a tiled floor, with the checker desk in front."
+ },
+ {
+  "id": "mvut128f",
+  "t": 13.433,
+  "i": 403,
+  "x": 0.2951,
+  "y": 0.4727,
+  "scene": "borrowers",
+  "caption": "LENDING TO KIDS",
+  "text": "change the sceno location too inside the class",
+  "done": true,
+  "created": "2026-10-30T10:03:26.223Z",
+  "reply": "Moved inside the classroom: window, chalkboard, bookshelf and a wooden floor. The kids line up in front of the board."
+ }
+]

@@ -1,0 +1,53 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "preview",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "tools/preview.py",
+        "--port",
+        "8765",
+        "--video",
+        "inflation"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "preview-paper-money",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "tools/preview.py",
+        "--port",
+        "8766",
+        "--video",
+        "paper_money"
+      ],
+      "port": 8766
+    },
+    {
+      "name": "preview-baron-vault",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "tools/preview.py",
+        "--port",
+        "8767",
+        "--video",
+        "baron_vault"
+      ],
+      "port": 8767
+    },
+    {
+      "name": "preview-marvel",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "tools/preview.py",
+        "--port",
+        "8765",
+        "--video",
+        "marvel_broke"
+      ],
+      "port": 8765
+    }
+  ]
+}

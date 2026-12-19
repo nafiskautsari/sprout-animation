@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+
+# Working files (re-created by the tools); the word timings are kept
+build/*
+!build/*words*.json
+
+# Finished videos (re-created by src/render.py)
+output/*.mp4
+
+# Local settings and secrets
+.claude/settings.local.json
+.env*

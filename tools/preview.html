@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Short Preview</title>
+<style>
+  :root {
+    --bg: #14121c; --panel: #1d1a28; --panel2: #262235; --line: #34304a; --text: #ece8f6; --dim: #9a94b4;
+    --gold: #f4c232; --accent: #6aa8ff; --red: #ff6b6b; --green: #6bd28a; --pin: #ff4f7b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--gold); color: #1a1408; border-color: var(--gold); font-weight: 600; }
+  .app { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+  header { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { font-size: 14px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+  header .live { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); }
+  header .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
+  header .dot.busy { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+  header .spacer { flex: 1; }
+  header select { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+  .help { color: var(--dim); font-size: 12px; }
+  .main { display: grid; grid-template-columns: 1fr 340px; min-height: 0; }
+  .stagecol { display: flex; flex-direction: column; align-items: center; min-height: 0; padding: 10px; gap: 8px; }
+  .stage { position: relative; height: 100%; aspect-ratio: 9 / 16; max-height: 100%; min-height: 0; flex: 1;
+    background: #000; border-radius: 6px; overflow: hidden; cursor: crosshair; box-shadow: 0 6px 30px #0008; }
+  .stage img { width: 100%; height: 100%; display: block; image-rendering: pixelated; user-select: none; -webkit-user-drag: none; }
+  .stage .loading { position: absolute; right: 8px; top: 8px; font-size: 11px; color: var(--dim); background: #000a; padding: 2px 6px; border-radius: 4px; display: none; }
+  .pin { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; }
+  .pin b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+    background: var(--pin); color: #fff; font-size: 11px; box-shadow: 0 2px 6px #0009; border: 2px solid #fff; }
+  .pin b span { transform: rotate(45deg); }
+  .pin.done b { background: #5b5873; }
+  .pin .tip { display: none; position: absolute; left: 20px; top: -6px; width: 200px; background: var(--panel); border: 1px solid var(--line);
+    padding: 6px 8px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; z-index: 5; }
+  .pin:hover .tip { display: block; }
+  .pop { position: absolute; z-index: 10; width: 240px; background: var(--panel); border: 1px solid var(--accent); border-radius: 8px; padding: 8px;
+    box-shadow: 0 8px 30px #000a; cursor: default; }
+  .pop textarea { width: 100%; height: 70px; resize: vertical; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+  .pop .row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 6px; }
+  .pop .when { color: var(--dim); font-size: 11px; }
+  .error { position: absolute; inset: 0; background: #2a0d14ee; color: #ffd0d6; padding: 14px; font: 11px/1.4 ui-monospace, Consolas, monospace;
+    white-space: pre-wrap; overflow: auto; display: none; cursor: default; }
+  .transport { width: min(100%, 760px); display: flex; flex-direction: column; gap: 6px; }
+  .buttons { display: flex; align-items: center; gap: 6px; justify-content: center; }
+  .buttons .time { font: 13px ui-monospace, Consolas, monospace; min-width: 190px; text-align: center; color: var(--dim); }
+  .buttons .time b { color: var(--text); }
+  .scrub { position: relative; height: 38px; cursor: pointer; user-select: none; }
+  .scrub .seg { position: absolute; top: 0; height: 22px; border-right: 1px solid var(--bg); overflow: hidden; font-size: 10px; color: #fff9;
+    padding: 4px 4px; white-space: nowrap; }
+  .scrub .cap { position: absolute; top: 24px; height: 4px; background: #ffffff22; border-radius: 2px; }
+  .scrub .mark { position: absolute; top: 28px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--pin); }
+  .scrub .mark.done { background: #5b5873; }
+  .scrub .head { position: absolute; top: -3px; width: 2px; height: 34px; background: var(--gold); box-shadow: 0 0 6px var(--gold); pointer-events: none; }
+  aside { border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+  aside h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--dim); margin: 12px 12px 6px; display: flex; justify-content: space-between; align-items: center; }
+  .caption { margin: 0 12px; padding: 8px 10px; background: var(--panel2); border-radius: 6px; min-height: 36px; font-weight: 600; }
+  .scenes { margin: 0 8px; overflow: auto; max-height: 28vh; }
+  .scenes div { display: flex; justify-content: space-between; padding: 4px 6px; border-radius: 5px; cursor: pointer; }
+  .scenes div:hover { background: var(--panel2); }
+  .scenes div.on { background: #f4c23222; color: var(--gold); }
+  .scenes span { color: var(--dim); font-family: ui-monospace, Consolas, monospace; }
+  .notes { flex: 1; overflow: auto; margin: 0 8px 8px; }
+  .note { border: 1px solid var(--line); border-radius: 7px; padding: 7px 8px; margin-bottom: 6px; background: var(--panel2); }
+  .note.near { border-color: var(--pin); }
+  .note.done { opacity: .55; }
+  .note .top { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--dim); }
+  .note .num { background: var(--pin); color: #fff; border-radius: 9px; padding: 0 6px; font-weight: 700; }
+  .note.done .num { background: #5b5873; }
+  .note .go { cursor: pointer; text-decoration: underline dotted; }
+  .note .top .sp { flex: 1; }
+  .note .top button { padding: 1px 6px; font-size: 11px; }
+  .note textarea { width: 100%; margin-top: 5px; background: transparent; border: 1px solid transparent; border-radius: 5px; resize: vertical; min-height: 34px; padding: 3px 4px; }
+  .note textarea:focus { border-color: var(--line); background: var(--bg); outline: none; }
+  .note .reply { margin-top: 5px; padding: 5px 7px; border-left: 2px solid var(--green); background: #6bd28a14; color: #cfeedd; font-size: 12px; border-radius: 0 5px 5px 0; }
+  .empty { color: var(--dim); padding: 6px 6px 10px; font-size: 12px; }
+  .toast { position: fixed; left: 50%; top: 52px; transform: translateX(-50%); background: var(--green); color: #082210; padding: 6px 14px;
+    border-radius: 20px; font-weight: 600; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 20; }
+  .toast.show { opacity: 1; }
+  kbd { background: var(--panel2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Short Preview</h1>
+    <select id="video"></select>
+    <span class="live"><span class="dot" id="dot"></span><span id="status">live</span></span>
+    <span class="spacer"></span>
+    <span class="help"><kbd>Space</kbd> play · <kbd>←</kbd><kbd>→</kbd> frame · <kbd>Shift</kbd>+arrows 1 s · <kbd>[</kbd><kbd>]</kbd> scene · click the frame to pin a comment</span>
+  </header>
+  <div class="main">
+    <div class="stagecol">
+      <div class="stage" id="stage">
+        <img id="frame" alt="">
+        <div class="loading" id="loading">rendering…</div>
+        <div id="pins"></div>
+        <div class="error" id="error"></div>
+      </div>
+      <div class="transport">
+        <div class="scrub" id="scrub"><div class="head" id="head"></div></div>
+        <div class="buttons">
+          <button id="prevScene" title="Previous scene ([)">⏮</button>
+          <button id="prevFrame" title="Previous frame (←)">◀ 1f</button>
+          <button id="play" class="primary" title="Play / pause (Space)">▶ Play</button>
+          <button id="nextFrame" title="Next frame (→)">1f ▶</button>
+          <button id="nextScene" title="Next scene (])">⏭</button>
+          <span class="time" id="time"></span>
+        </div>
+      </div>
+    </div>
+    <aside>
+      <h2>Caption now</h2>
+      <div class="caption" id="caption"></div>
+      <h2>Scenes</h2>
+      <div class="scenes" id="scenes"></div>
+      <h2><span>Comments for Claude</span><span id="noteCount"></span></h2>
+      <div class="notes" id="notes"></div>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<audio id="audio" preload="auto"></audio>
+
+<script>
+const $ = id => document.getElementById(id);
+const S = { info: null, gen: -1, video: null, i: 0, playing: false, notes: [], shown: -1, loading: false, want: 0 };
+
+async function getJSON(url, opt) { const r = await fetch(url, opt); const j = await r.json(); if (!r.ok) throw j; return j; }
+const fmt = t => t.toFixed(2).padStart(5, '0') + 's';
+const frames = () => Math.round(S.info.duration * S.info.fps);
+const tOf = i => i / S.info.fps;
+const url = (kind, i) => `/api/${kind}?video=${S.video}&i=${i}&g=${S.gen}`;
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800); }
+
+// ---------------------------------------------------------------- loading the video description
+async function loadInfo() {
+  $('dot').classList.add('busy'); $('status').textContent = 'starting renderer…';
+  try {
+    S.info = await getJSON(`/api/info${S.video ? '?video=' + S.video : ''}`);
+  } catch (e) { showError(e); return; }
+  S.gen = S.info.gen; S.video = S.info.video;
+  $('video').innerHTML = S.info.videos.map(v => `<option ${v === S.video ? 'selected' : ''}>${v}</option>`).join('');
+  $('audio').src = `/api/audio?video=${S.video}&g=${S.gen}`;
+  S.notes = await getJSON('/api/notes');
+  buildScrub(); buildScenes(); renderNotes();
+  S.i = Math.min(S.i, frames() - 1);
+  hideError(); show(S.i, true);
+  $('dot').classList.remove('busy'); $('status').textContent = 'live · watching src/';
+}
+
+// ---------------------------------------------------------------- frame display
+function show(i, force) {
+  S.i = Math.max(0, Math.min(frames() - 1, i));
+  S.want = S.i;
+  updateUI();
+  if (S.loading && !force) return;
+  load(S.want);
+}
+function load(i) {
+  S.loading = true;
+  $('loading').style.display = 'block';
+  const im = new Image();
+  im.onload = () => {
+    $('frame').src = im.src; S.shown = i; S.loading = false; $('loading').style.display = 'none'; hideError();
+    if (S.want !== i && !S.playing) load(S.want);
+  };
+  im.onerror = async () => {
+    S.loading = false; $('loading').style.display = 'none';
+    try { const r = await fetch(url('frame', i)); showError(await r.json()); } catch (e) { showError({ error: String(e) }); }
+  };
+  im.src = url('frame', i);
+}
+function showError(e) { const el = $('error'); el.style.display = 'block'; el.textContent = '⚠ Render error\n\n' + (e.error || '') + '\n\n' + (e.trace || ''); $('dot').classList.remove('busy'); $('status').textContent = 'error'; }
+function hideError() { $('error').style.display = 'none'; }
+
+function updateUI() {
+  const t = tOf(S.i);
+  $('time').innerHTML = `<b>${fmt(t)}</b> / ${fmt(S.info.duration)} · frame ${S.i}`;
+  $('head').style.left = (100 * t / S.info.duration) + '%';
+  const sc = sceneIndex(t);
+  [...$('scenes').children].forEach((d, k) => d.classList.toggle('on', k === sc));
+  const cap = S.info.captions.find(c => c.s <= t && t < c.e);
+  $('caption').textContent = cap ? cap.text : '—';
+  drawPins();
+  [...$('notes').children].forEach(el => el.classList.toggle('near', el.dataset.i && Math.abs(+el.dataset.i - S.i) <= 7));
+}
+const sceneIndex = t => { let k = 0; S.info.scenes.forEach(([s], j) => { if (t >= s) k = j; }); return k; };
+
+// ---------------------------------------------------------------- playback (audio is the clock)
+// The audio drives playback while it lasts. Past its end (a silent sign-off after the VO), a wall clock takes
+// over so the video still plays to its full duration.
+const audioEnd = () => { const d = $('audio').duration; return isFinite(d) ? d - 0.03 : Infinity; };
+function clockNow() { return S.silent ? S.sBase + (performance.now() - S.sWall) / 1000 : $('audio').currentTime; }
+function seekTo(t) {
+  const a = $('audio');
+  if (t < audioEnd()) { S.silent = false; a.currentTime = t; if (S.playing && a.paused) a.play(); }
+  else { S.silent = true; S.sBase = t; S.sWall = performance.now(); a.pause(); }
+}
+function togglePlay() {
+  const a = $('audio');
+  if (S.playing) { a.pause(); S.playing = false; $('play').textContent = '▶ Play'; show(S.i, true); return; }
+  closePop();
+  S.playing = true; seekTo(tOf(S.i)); $('play').textContent = '⏸ Pause';
+  S.ready = new Map(); S.inflight = 0; S.asked = new Set();
+  requestAnimationFrame(tick);
+}
+// Playback keeps only a few renders in flight, aimed just ahead of the audio, and always shows the newest
+// finished frame that is not ahead of the audio. Frames that arrive too late are simply skipped.
+const MAX_INFLIGHT = 6, LEAD = 0.45;
+function ask(i) {
+  S.asked.add(i); S.inflight++;
+  const im = new Image();
+  im.onload = () => { S.inflight--; S.ready.set(i, im.src); };
+  im.onerror = () => { S.inflight--; };
+  im.src = url('frame', i);
+}
+function tick() {
+  if (!S.playing) return;
+  const a = $('audio');
+  if (!S.silent && (a.ended || a.currentTime >= audioEnd())) seekTo(Math.max(a.currentTime, audioEnd()));
+  const now = clockNow();
+  const i = Math.floor(now * S.info.fps);
+  if (i >= frames() - 1) { togglePlay(); return; }
+  S.i = i; S.want = i; updateUI();
+  const step = Math.max(2, Math.round(S.info.fps / 10));                  // aim for ~10 distinct frames a second
+  let target = Math.ceil((now + LEAD) * S.info.fps / step) * step;
+  while (S.inflight < MAX_INFLIGHT && target < frames()) {
+    if (!S.asked.has(target)) ask(target);
+    target += step;
+    if (target > i + LEAD * 2 * S.info.fps) break;
+  }
+  let best = -1;
+  for (const k of S.ready.keys()) if (k <= i && k > best) best = k;
+  if (best >= 0 && best !== S.shown) { $('frame').src = S.ready.get(best); S.shown = best; }
+  for (const k of [...S.ready.keys()]) if (k < best) S.ready.delete(k);
+  requestAnimationFrame(tick);
+}
+
+// ---------------------------------------------------------------- scrubber, scene list
+const COLORS = ['#3b5bab', '#6b3fa0', '#2f7d6d', '#a0563f', '#7d6b2f', '#3f7da0', '#9c3f6b', '#4f8a3f', '#5a4fa0', '#a07a3f', '#3f6ba0', '#7a3fa0', '#3fa07a'];
+function buildScrub() {
+  const sc = $('scrub'); sc.querySelectorAll('.seg,.cap,.mark').forEach(e => e.remove());
+  const D = S.info.duration;
+  S.info.scenes.forEach(([s, n], k) => {
+    const e = (S.info.scenes[k + 1] || [D])[0];
+    const d = document.createElement('div'); d.className = 'seg'; d.textContent = n; d.title = `${n} · ${fmt(s)}`;
+    d.style.left = (100 * s / D) + '%'; d.style.width = (100 * (e - s) / D) + '%'; d.style.background = COLORS[k % COLORS.length];
+    sc.appendChild(d);
+  });
+  S.info.captions.forEach(c => {
+    const d = document.createElement('div'); d.className = 'cap'; d.style.left = (100 * c.s / D) + '%'; d.style.width = (100 * (c.e - c.s) / D) + '%'; sc.appendChild(d);
+  });
+  S.notes.forEach(n => {
+    const d = document.createElement('div'); d.className = 'mark' + (n.done ? ' done' : ''); d.style.left = (100 * n.t / D) + '%'; d.title = n.text; sc.appendChild(d);
+  });
+  const seek = ev => {
+    const r = sc.getBoundingClientRect(); const p = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+    const i = Math.round(p * S.info.duration * S.info.fps);
+    if (S.playing) seekTo(tOf(i)); else show(i);
+  };
+  sc.onpointerdown = ev => { sc.setPointerCapture(ev.pointerId); seek(ev); sc.onpointermove = seek; };
+  sc.onpointerup = () => { sc.onpointermove = null; if (!S.playing) show(S.i, true); };
+}
+function buildScenes() {
+  $('scenes').innerHTML = '';
+  S.info.scenes.forEach(([s, n]) => {
+    const d = document.createElement('div'); d.innerHTML = `<b>${n}</b><span>${fmt(s)}</span>`;
+    d.onclick = () => jump(Math.round(s * S.info.fps) + 1); $('scenes').appendChild(d);
+  });
+}
+function jump(i) { if (S.playing) seekTo(tOf(i)); else show(i, true); }
+
+// ---------------------------------------------------------------- comments pinned on frames
+function drawPins() {
+  const box = $('pins'); box.innerHTML = '';
+  S.notes.forEach((n, k) => {
+    if (Math.abs(n.i - S.i) > 7) return;
+    const p = document.createElement('div'); p.className = 'pin' + (n.done ? ' done' : '');
+    p.style.left = (n.x * 100) + '%'; p.style.top = (n.y * 100) + '%';
+    p.innerHTML = `<b><span>${k + 1}</span></b><div class="tip"></div>`; p.querySelector('.tip').textContent = n.text;
+    p.onclick = ev => { ev.stopPropagation(); focusNote(n.id); };
+    box.appendChild(p);
+  });
+}
+function renderNotes() {
+  const box = $('notes'); box.innerHTML = '';
+  const open = S.notes.filter(n => !n.done).length;
+  $('noteCount').textContent = S.notes.length ? `${open} open / ${S.notes.length}` : '';
+  if (!S.notes.length) { box.innerHTML = '<div class="empty">Click anywhere on the frame to pin a comment there. Comments are saved to review/ so Claude can read them. Just say "check my comments".</div>'; }
+  S.notes.forEach((n, k) => {
+    const d = document.createElement('div'); d.className = 'note' + (n.done ? ' done' : ''); d.dataset.i = n.i; d.dataset.id = n.id;
+    d.innerHTML = `<div class="top"><span class="num">${k + 1}</span><span class="go">${fmt(n.t)} · f${n.i} · ${n.scene}</span><span class="sp"></span>
+      <button class="tog">${n.done ? 'Reopen' : 'Done'}</button><button class="del" title="Delete">✕</button></div><textarea></textarea>`;
+    const ta = d.querySelector('textarea'); ta.value = n.text;
+    if (n.reply) { const r = document.createElement('div'); r.className = 'reply'; r.textContent = 'Claude: ' + n.reply; d.appendChild(r); }
+    ta.onchange = () => { n.text = ta.value; save(); };
+    d.querySelector('.go').onclick = () => jump(n.i);
+    d.querySelector('.tog').onclick = () => { n.done = !n.done; save(); };
+    d.querySelector('.del').onclick = () => { if (confirm('Delete this comment?')) { S.notes = S.notes.filter(x => x !== n); save(); } };
+    box.appendChild(d);
+  });
+}
+function focusNote(id) { const el = $('notes').querySelector(`[data-id="${id}"] textarea`); if (el) { el.scrollIntoView({ block: 'nearest' }); el.focus(); } }
+async function save() {
+  await getJSON('/api/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(S.notes) });
+  renderNotes(); buildScrub(); updateUI();
+}
+function closePop() { document.querySelector('.pop')?.remove(); }
+
+$('stage').addEventListener('click', ev => {
+  if (ev.target.closest('.pop,.pin,.error')) return;
+  if (S.playing) togglePlay();
+  closePop();
+  const r = $('stage').getBoundingClientRect();
+  const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+  const pop = document.createElement('div'); pop.className = 'pop';
+  pop.style.left = Math.min(r.width - 250, Math.max(4, ev.clientX - r.left + 10)) + 'px';
+  pop.style.top = Math.min(r.height - 150, Math.max(4, ev.clientY - r.top + 10)) + 'px';
+  const t = tOf(S.i), scene = S.info.scenes[sceneIndex(t)][1];
+  pop.innerHTML = `<textarea placeholder="What should change here?"></textarea>
+    <div class="row"><span class="when">${fmt(t)} · frame ${S.i} · ${scene}</span><span><button class="c">Cancel</button> <button class="primary s">Pin</button></span></div>`;
+  $('stage').appendChild(pop);
+  const ta = pop.querySelector('textarea'); ta.focus();
+  const commit = () => {
+    const text = ta.value.trim(); if (!text) return closePop();
+    const cap = S.info.captions.find(c => c.s <= t && t < c.e);
+    S.notes.push({ id: Date.now().toString(36), t: +t.toFixed(3), i: S.i, x: +x.toFixed(4), y: +y.toFixed(4), scene,
+      caption: cap ? cap.text : '', text, done: false, created: new Date().toISOString() });
+    closePop(); save();
+  };
+  pop.querySelector('.s').onclick = commit; pop.querySelector('.c').onclick = closePop;
+  ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commit(); } if (e.key === 'Escape') closePop(); };
+});
+
+// ---------------------------------------------------------------- controls
+$('play').onclick = togglePlay;
+$('prevFrame').onclick = () => show(S.i - 1);
+$('nextFrame').onclick = () => show(S.i + 1);
+const sceneJump = dir => {
+  const t = tOf(S.i), k = sceneIndex(t);
+  const target = dir < 0 ? (t - S.info.scenes[k][0] > 0.3 ? k : k - 1) : k + 1;
+  const s = S.info.scenes[Math.max(0, Math.min(S.info.scenes.length - 1, target))][0];
+  jump(Math.round(s * S.info.fps) + 1);
+};
+$('prevScene').onclick = () => sceneJump(-1);
+$('nextScene').onclick = () => sceneJump(1);
+$('video').onchange = e => { S.video = e.target.value; S.i = 0; if (S.playing) togglePlay(); loadInfo(); };
+document.addEventListener('keydown', e => {
+  if (e.target.matches('textarea, input, select')) return;
+  const step = e.shiftKey ? S.info.fps : 1;
+  if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); if (S.playing) togglePlay(); show(S.i - step); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); if (S.playing) togglePlay(); show(S.i + step); }
+  else if (e.key === '[') sceneJump(-1);
+  else if (e.key === ']') sceneJump(1);
+});
+
+// ---------------------------------------------------------------- live reload when the code changes
+setInterval(async () => {
+  try {
+    const st = await getJSON('/api/state');
+    if (S.info && st.gen !== S.gen) { toast('Code changed · preview updated'); await loadInfo(); }
+    else if (S.info && !document.activeElement.matches('textarea')) {      // e.g. Claude marked comments done
+      const fresh = await getJSON('/api/notes');
+      if (JSON.stringify(fresh) !== JSON.stringify(S.notes)) { S.notes = fresh; renderNotes(); buildScrub(); updateUI(); }
+    }
+  } catch (e) { $('status').textContent = 'server offline'; $('dot').classList.add('busy'); }
+}, 1500);
+
+loadInfo();
+</script>
+</body>
+</html>
